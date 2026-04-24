@@ -180,17 +180,20 @@ export function DashboardPage() {
         <div style={{ width: '100%', height: 320 }}>
           <ResponsiveContainer>
             <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2d3a4d" />
-              <XAxis dataKey="date" stroke="#8b9bb0" />
-              <YAxis stroke="#8b9bb0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="date" stroke="var(--muted)" />
+              <YAxis stroke="var(--muted)" />
               <Tooltip
                 formatter={(v: number) => moneyBRL(v)}
-                contentStyle={{ background: '#1a2332', border: '1px solid #2d3a4d' }}
+                contentStyle={{
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                }}
               />
               <Legend />
-              <Line type="monotone" dataKey="income" name="Receitas" stroke="#22c55e" dot={false} />
-              <Line type="monotone" dataKey="expense" name="Despesas" stroke="#ef4444" dot={false} />
-              <Line type="monotone" dataKey="saldoDia" name="Saldo dia" stroke="#3b82f6" dot={false} />
+              <Line type="monotone" dataKey="income" name="Receitas" stroke="var(--income)" dot={false} />
+              <Line type="monotone" dataKey="expense" name="Despesas" stroke="var(--expense)" dot={false} />
+              <Line type="monotone" dataKey="saldoDia" name="Saldo dia" stroke="var(--accent)" dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -201,14 +204,17 @@ export function DashboardPage() {
         <div style={{ width: '100%', height: 320 }}>
           <ResponsiveContainer>
             <BarChart data={barData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#2d3a4d" />
-              <XAxis dataKey="name" stroke="#8b9bb0" />
-              <YAxis stroke="#8b9bb0" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="name" stroke="var(--muted)" />
+              <YAxis stroke="var(--muted)" />
               <Tooltip
                 formatter={(v: number) => moneyBRL(v)}
-                contentStyle={{ background: '#1a2332', border: '1px solid #2d3a4d' }}
+                contentStyle={{
+                  background: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                }}
               />
-              <Bar dataKey="total" fill="#3b82f6" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="total" fill="var(--accent)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -195,13 +195,17 @@ export function TransactionsPage() {
           <h1 style={{ marginBottom: '0.25rem' }}>Transações</h1>
           <p className="muted">CRUD completo, filtros na URL e importação CSV.</p>
         </div>
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button type="button" className="btn btn-primary" onClick={() => setCreateOpen(true)}>
+        <div className="tx-actions" style={{ alignSelf: 'flex-start' }}>
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            onClick={() => setCreateOpen(true)}
+          >
             Nova transação
           </button>
           <button
             type="button"
-            className="btn"
+            className="btn btn-sm"
             onClick={() => fileRef.current?.click()}
             disabled={importMutation.isPending}
           >
@@ -297,21 +301,23 @@ export function TransactionsPage() {
                     </td>
                     <td>{moneyBRL(tx.amount)}</td>
                     <td>{tx.description ?? '—'}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>
-                      <button type="button" className="btn" onClick={() => openEdit(tx)}>
-                        Editar
-                      </button>{' '}
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => {
-                          if (confirm('Excluir esta transação?')) {
-                            deleteMutation.mutate(tx.id);
-                          }
-                        }}
-                      >
-                        Excluir
-                      </button>
+                    <td>
+                      <div className="tx-actions">
+                        <button type="button" className="btn btn-sm" onClick={() => openEdit(tx)}>
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-danger"
+                          onClick={() => {
+                            if (confirm('Excluir esta transação?')) {
+                              deleteMutation.mutate(tx.id);
+                            }
+                          }}
+                        >
+                          Excluir
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -320,10 +326,10 @@ export function TransactionsPage() {
           </div>
 
           {meta && meta.totalPages > 1 ? (
-            <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem', alignItems: 'center' }}>
+            <div className="tx-actions" style={{ marginTop: '1rem' }}>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-sm"
                 disabled={page <= 1}
                 onClick={() => {
                   const next = new URLSearchParams(searchParams);
@@ -333,12 +339,12 @@ export function TransactionsPage() {
               >
                 Anterior
               </button>
-              <span className="muted">
+              <span className="muted" style={{ fontSize: '0.875rem' }}>
                 Página {meta.page} de {meta.totalPages} ({meta.total} itens)
               </span>
               <button
                 type="button"
-                className="btn"
+                className="btn btn-sm"
                 disabled={page >= meta.totalPages}
                 onClick={() => {
                   const next = new URLSearchParams(searchParams);
@@ -400,11 +406,15 @@ export function TransactionsPage() {
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               />
             </div>
-            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-              <button type="button" className="btn" onClick={() => setCreateOpen(false)}>
+            <div className="tx-actions" style={{ justifyContent: 'flex-end', width: '100%' }}>
+              <button type="button" className="btn btn-sm" onClick={() => setCreateOpen(false)}>
                 Cancelar
               </button>
-              <button type="submit" className="btn btn-primary" disabled={createMutation.isPending}>
+              <button
+                type="submit"
+                className="btn btn-sm btn-primary"
+                disabled={createMutation.isPending}
+              >
                 Salvar
               </button>
             </div>
@@ -458,11 +468,15 @@ export function TransactionsPage() {
                 onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
               />
             </div>
-            <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
-              <button type="button" className="btn" onClick={() => setEditing(null)}>
+            <div className="tx-actions" style={{ justifyContent: 'flex-end', width: '100%' }}>
+              <button type="button" className="btn btn-sm" onClick={() => setEditing(null)}>
                 Cancelar
               </button>
-              <button type="submit" className="btn btn-primary" disabled={updateMutation.isPending}>
+              <button
+                type="submit"
+                className="btn btn-sm btn-primary"
+                disabled={updateMutation.isPending}
+              >
                 Salvar
               </button>
             </div>

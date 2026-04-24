@@ -5,6 +5,7 @@ services:
       POSTGRES_USER: finance
       POSTGRES_PASSWORD: finance_secret
       POSTGRES_DB: finance_db
+    # Postgres no host na 5432. Se já tiver PostgreSQL local nesta porta, pare o serviço ou altere o mapeamento.
     ports:
       - '5432:5432'
     volumes:

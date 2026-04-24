@@ -31,45 +31,47 @@ export function LoginPage() {
   }
 
   return (
-    <div className="container" style={{ maxWidth: 420 }}>
-      <h1>Entrar</h1>
-      <p className="muted">Acesse suas receitas e despesas.</p>
-      <form className="card" onSubmit={onSubmit}>
-        <div className="field">
-          <label htmlFor="email">E-mail</label>
-          <input
-            id="email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(ev) => setEmail(ev.target.value)}
-            required
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="password">Senha</label>
-          <input
-            id="password"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(ev) => setPassword(ev.target.value)}
-            required
-            minLength={8}
-          />
-        </div>
-        {error ? (
-          <p role="alert" style={{ color: 'var(--expense)' }}>
-            {error}
+    <div className="auth-page">
+      <div className="container">
+        <h1>Entrar</h1>
+        <p className="muted">Acesse suas receitas e despesas.</p>
+        <form className="card" onSubmit={onSubmit}>
+          <div className="field">
+            <label htmlFor="email">E-mail</label>
+            <input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(ev) => setEmail(ev.target.value)}
+              required
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password">Senha</label>
+            <input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(ev) => setPassword(ev.target.value)}
+              required
+              minLength={8}
+            />
+          </div>
+          {error ? (
+            <p role="alert" style={{ color: 'var(--expense)' }}>
+              {error}
+            </p>
+          ) : null}
+          <button type="submit" className="btn btn-primary" disabled={loading}>
+            {loading ? 'Entrando…' : 'Entrar'}
+          </button>
+          <p style={{ marginTop: '1rem' }}>
+            Não tem conta? <Link to="/register">Criar conta</Link>
           </p>
-        ) : null}
-        <button type="submit" className="btn btn-primary" disabled={loading}>
-          {loading ? 'Entrando…' : 'Entrar'}
-        </button>
-        <p style={{ marginTop: '1rem' }}>
-          Não tem conta? <Link to="/register">Criar conta</Link>
-        </p>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

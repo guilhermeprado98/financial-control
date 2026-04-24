@@ -15,6 +15,7 @@ COPY config ./config
 COPY migrations ./migrations
 COPY .sequelizerc ./
 COPY docker-entrypoint.sh ./
-RUN chmod +x docker-entrypoint.sh
+# Windows CRLF no script quebra o shebang no Linux ("no such file or directory")
+RUN sed -i 's/\r$//' docker-entrypoint.sh && chmod +x docker-entrypoint.sh
 EXPOSE 4000
-ENTRYPOINT ["./docker-entrypoint.sh"]
+ENTRYPOINT ["/bin/sh", "./docker-entrypoint.sh"]

@@ -1,4 +1,4 @@
-# Controle financeiro (fullstack)
+# Controle financeiro
 
 Monorepo com **NestJS** + **Sequelize** / **PostgreSQL**, **JWT**, API REST documentada em **Swagger** (`/api`), frontend **React 19** + **Vite** + **TanStack Query**, e **Docker Compose** (Postgres + API + Nginx).
 
@@ -46,6 +46,8 @@ Serviços:
 | API        | http://localhost:4000 |
 | Swagger    | http://localhost:4000/api |
 | PostgreSQL | `localhost:5432` (usuário `finance`, senha `finance_secret`, DB `finance_db`) |
+
+**pgAdmin / DBeaver:** host `localhost`, porta **`5432`**. Se a porta estiver ocupada por outro Postgres no Windows, pare esse serviço antes de subir o Compose ou mude o mapeamento `ports` no `docker-compose.yml`. Entre os containers, o backend usa o serviço `postgres` na porta **5432** (rede interna).
 
 O backend executa **migrations** Sequelize automaticamente antes de iniciar (`docker-entrypoint.sh`).
 
