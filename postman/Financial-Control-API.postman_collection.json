@@ -1,12 +1,13 @@
 {
   "info": {
     "name": "Financial Control API",
-    "description": "API NestJS — JWT em `access_token`. Após **Login** ou **Register**, o token é salvo na variável da collection.\n\nSwagger: `{{baseUrl}}/api`\n\nVariáveis: `baseUrl` (ex.: http://localhost:4000), `access_token` (preenchido automaticamente).",
+    "description": "API NestJS — `access_token` (API) + `refresh_token` (renovação). **Login**, **Register**, **Issue token** e **Refresh** atualizam as variáveis da collection.\n\nSwagger: `{{baseUrl}}/api`",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:4000" },
     { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
     { "key": "categoryId", "value": "1", "type": "string" },
     { "key": "transactionId", "value": "1", "type": "string" }
   ],
@@ -24,7 +25,7 @@
               "raw": "{\n  \"email\": \"usuario@exemplo.com\",\n  \"password\": \"senha12345\"\n}"
             },
             "url": "{{baseUrl}}/auth/register",
-            "description": "Cria conta e devolve JWT + user."
+            "description": "Cria conta: `access_token`, `refresh_token`, `user`."
           },
           "response": [],
           "event": [
@@ -36,6 +37,7 @@
                   "if ([200, 201].includes(pm.response.code)) {",
                   "  const j = pm.response.json();",
                   "  if (j.access_token) pm.collectionVariables.set('access_token', j.access_token);",
+                  "  if (j.refresh_token) pm.collectionVariables.set('refresh_token', j.refresh_token);",
                   "}"
                 ]
               }
@@ -52,7 +54,7 @@
               "raw": "{\n  \"email\": \"usuario@exemplo.com\",\n  \"password\": \"senha12345\"\n}"
             },
             "url": "{{baseUrl}}/auth/login",
-            "description": "Retorna `access_token` e `user`."
+            "description": "`access_token`, `refresh_token`, `user`."
           },
           "response": [],
           "event": [
@@ -64,6 +66,65 @@
                   "if (pm.response.code === 200) {",
                   "  const j = pm.response.json();",
                   "  if (j.access_token) pm.collectionVariables.set('access_token', j.access_token);",
+                  "  if (j.refresh_token) pm.collectionVariables.set('refresh_token', j.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Issue token (credentials)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"usuario@exemplo.com\",\n  \"password\": \"senha12345\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/token",
+            "description": "Mesmo corpo do login: emite novo par `access_token` + `refresh_token` a qualquer momento."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.access_token) pm.collectionVariables.set('access_token', j.access_token);",
+                  "  if (j.refresh_token) pm.collectionVariables.set('refresh_token', j.refresh_token);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh tokens",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Renova com `refresh_token` (rotação: resposta traz novo access e novo refresh)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const j = pm.response.json();",
+                  "  if (j.access_token) pm.collectionVariables.set('access_token', j.access_token);",
+                  "  if (j.refresh_token) pm.collectionVariables.set('refresh_token', j.refresh_token);",
                   "}"
                 ]
               }

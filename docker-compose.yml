@@ -29,6 +29,8 @@ services:
       DB_PASSWORD: finance_secret
       DB_NAME: finance_db
       JWT_SECRET: docker-dev-change-this-secret
+      JWT_ACCESS_EXPIRES: 7d
+      JWT_REFRESH_EXPIRES: 30d
       PORT: 4000
     depends_on:
       postgres:
