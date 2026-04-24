@@ -14,7 +14,7 @@ import {
 import { useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { moneyBRL } from '../lib/format';
-import type { SummaryResponse } from '../lib/types';
+import type { CategoryOption, SummaryResponse } from '../lib/types';
 
 export function DashboardPage() {
   const today = new Date();
@@ -38,11 +38,9 @@ export function DashboardPage() {
   });
 
   const categoriesQuery = useQuery({
-    queryKey: ['categories'],
+    queryKey: ['categories', 'options'],
     queryFn: async () => {
-      const { data } = await api.get<
-        { id: number; name: string; type: string }[]
-      >('/categories');
+      const { data } = await api.get<CategoryOption[]>('/categories/options');
       return data;
     },
   });

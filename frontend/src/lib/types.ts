@@ -5,6 +5,9 @@ export type Category = {
   type: 'income' | 'expense';
 };
 
+/** Resposta de `GET /categories/options` (selects; sem paginação). */
+export type CategoryOption = Pick<Category, 'id' | 'name' | 'type'>;
+
 export type Transaction = {
   id: number;
   userId?: number;
@@ -30,6 +33,16 @@ export type SummaryResponse = {
 
 export type PaginatedTransactions = {
   data: Transaction[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+};
+
+export type PaginatedCategories = {
+  data: Category[];
   meta: {
     total: number;
     page: number;

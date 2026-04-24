@@ -6,6 +6,7 @@ import {
 import { InjectModel } from '@nestjs/sequelize';
 import { Category } from '../models/category.model';
 import { CreateCategoryDto } from './dto/create-category.dto';
+import { QueryCategoriesDto } from './dto/query-categories.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 
 @Injectable()
@@ -32,11 +33,40 @@ export class CategoriesService {
     }
   }
 
-  async findAll(userId: number): Promise<Category[]> {
-    return this.categoryModel.findAll({
+  async findAll(userId: number, query: QueryCategoriesDto) {
+    const page = query.page ?? 1;
+    const limit = Math.min(query.limit ?? 20, 100);
+    const { rows, count } = await this.categoryModel.findAndCountAll({
       where: { userId },
       order: [['name', 'ASC']],
+      limit,
+      offset: (page - 1) * limit,
     });
+    return {
+      data: rows,
+      meta: {
+        total: count,
+        page,
+        limit,
+        totalPages: Math.ceil(count / limit) || 1,
+      },
+    };
+  }
+
+  /** Todas as categorias (id, nome, tipo) para selects em outras telas. */
+  async findAllForSelect(
+    userId: number,
+  ): Promise<Pick<Category, 'id' | 'name' | 'type'>[]> {
+    const rows = await this.categoryModel.findAll({
+      where: { userId },
+      attributes: ['id', 'name', 'type'],
+      order: [['name', 'ASC']],
+    });
+    return rows.map((r) => ({
+      id: r.id,
+      name: r.name,
+      type: r.type,
+    }));
   }
 
   async findOne(userId: number, id: number): Promise<Category> {

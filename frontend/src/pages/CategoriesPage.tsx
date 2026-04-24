@@ -1,11 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
 import { parseApiError } from '../lib/format';
-import type { Category } from '../lib/types';
+import type { Category, PaginatedCategories } from '../lib/types';
 
 export function CategoriesPage() {
   const qc = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = Number(searchParams.get('page') ?? '1') || 1;
+
   const [name, setName] = useState('');
   const [type, setType] = useState<'income' | 'expense'>('expense');
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(
@@ -14,9 +18,11 @@ export function CategoriesPage() {
   const [editing, setEditing] = useState<Category | null>(null);
 
   const listQuery = useQuery({
-    queryKey: ['categories'],
+    queryKey: ['categories', 'list', { page }],
     queryFn: async () => {
-      const { data } = await api.get<Category[]>('/categories');
+      const { data } = await api.get<PaginatedCategories>('/categories', {
+        params: { page, limit: 20 },
+      });
       return data;
     },
   });
@@ -29,6 +35,9 @@ export function CategoriesPage() {
       await qc.invalidateQueries({ queryKey: ['categories'] });
       setName('');
       setToast({ type: 'ok', text: 'Categoria criada.' });
+      const next = new URLSearchParams(searchParams);
+      next.set('page', '1');
+      setSearchParams(next);
     },
     onError: (e: unknown) => setToast({ type: 'err', text: parseApiError(e) }),
   });
@@ -83,10 +92,13 @@ export function CategoriesPage() {
     setType(c.type);
   }
 
+  const meta = listQuery.data?.meta;
+  const rows = listQuery.data?.data ?? [];
+
   return (
     <div>
       <h1>Categorias</h1>
-      <p className="muted">Receitas e despesas — nome único por tipo.</p>
+      <p className="muted">Receitas e despesas — nome único por tipo. Lista paginada (20 por página, URL com ?page=).</p>
 
       <div className="card" style={{ marginBottom: '1rem' }}>
         <h2 style={{ marginTop: 0 }}>{editing ? 'Editar categoria' : 'Nova categoria'}</h2>
@@ -130,6 +142,8 @@ export function CategoriesPage() {
 
       {listQuery.isLoading ? (
         <div className="skeleton" style={{ height: 160 }} />
+      ) : listQuery.isError ? (
+        <p>Não foi possível carregar as categorias.</p>
       ) : (
         <div className="table-wrap card" style={{ padding: 0 }}>
           <table>
@@ -141,7 +155,7 @@ export function CategoriesPage() {
               </tr>
             </thead>
             <tbody>
-              {(listQuery.data ?? []).map((c) => (
+              {rows.map((c) => (
                 <tr key={c.id}>
                   <td>{c.name}</td>
                   <td>
@@ -169,6 +183,38 @@ export function CategoriesPage() {
           </table>
         </div>
       )}
+
+      {meta && meta.totalPages > 1 ? (
+        <div className="tx-actions" style={{ marginTop: '1rem' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={page <= 1}
+            onClick={() => {
+              const next = new URLSearchParams(searchParams);
+              next.set('page', String(page - 1));
+              setSearchParams(next);
+            }}
+          >
+            Anterior
+          </button>
+          <span className="muted" style={{ fontSize: '0.875rem' }}>
+            Página {meta.page} de {meta.totalPages} ({meta.total} itens)
+          </span>
+          <button
+            type="button"
+            className="btn btn-sm"
+            disabled={page >= meta.totalPages}
+            onClick={() => {
+              const next = new URLSearchParams(searchParams);
+              next.set('page', String(page + 1));
+              setSearchParams(next);
+            }}
+          >
+            Próxima
+          </button>
+        </div>
+      ) : null}
 
       {toast ? (
         <div className={`toast ${toast.type === 'ok' ? 'ok' : 'err'}`} role="status">

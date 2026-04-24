@@ -8,8 +8,18 @@ import {
 } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
+import {
+  downloadTextFile,
+  fetchAllTransactionsFiltered,
+  transactionsToImportCsv,
+} from '../lib/exportTransactions';
 import { moneyBRL, parseApiError } from '../lib/format';
-import type { Category, PaginatedTransactions, Transaction } from '../lib/types';
+import { importCsvExampleText } from '../lib/importCsvExample';
+import type {
+  CategoryOption,
+  PaginatedTransactions,
+  Transaction,
+} from '../lib/types';
 
 type FormState = {
   categoryId: string;
@@ -46,9 +56,9 @@ export function TransactionsPage() {
   };
 
   const categoriesQuery = useQuery({
-    queryKey: ['categories'],
+    queryKey: ['categories', 'options'],
     queryFn: async () => {
-      const { data } = await api.get<Category[]>('/categories');
+      const { data } = await api.get<CategoryOption[]>('/categories/options');
       return data;
     },
   });
@@ -155,6 +165,54 @@ export function TransactionsPage() {
     },
   });
 
+  const exportCsvMutation = useMutation({
+    mutationFn: async () => {
+      const rows = await fetchAllTransactionsFiltered(api, {
+        from,
+        to,
+        categoryId,
+      });
+      const csv = transactionsToImportCsv(rows);
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`transacoes-${stamp}.csv`, csv, 'text/csv', {
+        utf8Bom: true,
+      });
+      return rows.length;
+    },
+    onSuccess: (count) => {
+      setToast({ type: 'ok', text: `Exportadas ${count} transação(ões) em CSV.` });
+    },
+    onError: (e: unknown) => {
+      setToast({ type: 'err', text: parseApiError(e) });
+    },
+  });
+
+  const exportJsonMutation = useMutation({
+    mutationFn: async () => {
+      const rows = await fetchAllTransactionsFiltered(api, {
+        from,
+        to,
+        categoryId,
+      });
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadTextFile(
+        `transacoes-${stamp}.json`,
+        JSON.stringify(rows, null, 2),
+        'application/json',
+      );
+      return rows.length;
+    },
+    onSuccess: (count) => {
+      setToast({ type: 'ok', text: `Exportadas ${count} transação(ões) em JSON.` });
+    },
+    onError: (e: unknown) => {
+      setToast({ type: 'err', text: parseApiError(e) });
+    },
+  });
+
+  const exportBusy =
+    exportCsvMutation.isPending || exportJsonMutation.isPending;
+
   useEffect(() => {
     if (!toast) return;
     const t = window.setTimeout(() => setToast(null), 4200);
@@ -193,7 +251,9 @@ export function TransactionsPage() {
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
         <div>
           <h1 style={{ marginBottom: '0.25rem' }}>Transações</h1>
-          <p className="muted">CRUD completo, filtros na URL e importação CSV.</p>
+          <p className="muted">
+            CRUD completo, filtros na URL, importação e exportação (CSV / JSON).
+          </p>
         </div>
         <div className="tx-actions" style={{ alignSelf: 'flex-start' }}>
           <button
@@ -207,9 +267,25 @@ export function TransactionsPage() {
             type="button"
             className="btn btn-sm"
             onClick={() => fileRef.current?.click()}
-            disabled={importMutation.isPending}
+            disabled={importMutation.isPending || exportBusy}
           >
             Importar CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => exportCsvMutation.mutate()}
+            disabled={exportBusy}
+          >
+            Exportar CSV
+          </button>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() => exportJsonMutation.mutate()}
+            disabled={exportBusy}
+          >
+            Exportar JSON
           </button>
           <input
             ref={fileRef}
@@ -224,6 +300,45 @@ export function TransactionsPage() {
           />
         </div>
       </div>
+
+      <details className="card" style={{ marginBottom: '1rem' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600 }}>
+          Exemplo de CSV para importação
+        </summary>
+        <p className="muted" style={{ marginTop: '0.75rem', marginBottom: '0.5rem', fontSize: '0.875rem' }}>
+          Cabeçalhos: <code>date</code>, <code>amount</code>, <code>type</code>, <code>category</code>,{' '}
+          <code>description</code>. Também aceita aliases em português (DATA, VALOR, TIPO, CATEGORIA,
+          DESCRICAO). Tipo: <code>income</code>/<code>expense</code> ou <code>receita</code>/
+          <code>despesa</code>. Valor positivo com <code>.</code> ou <code>,</code> decimal.
+        </p>
+        <div className="tx-actions" style={{ marginBottom: '0.5rem' }}>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={() =>
+              downloadTextFile('example-import.csv', importCsvExampleText, 'text/csv', {
+                utf8Bom: true,
+              })
+            }
+          >
+            Baixar exemplo (example-import.csv)
+          </button>
+        </div>
+        <pre
+          style={{
+            margin: 0,
+            padding: '0.75rem',
+            fontSize: '0.8125rem',
+            overflow: 'auto',
+            maxHeight: 220,
+            borderRadius: 'var(--radius)',
+            border: '1px solid var(--border)',
+            background: 'var(--bg)',
+          }}
+        >
+          {importCsvExampleText}
+        </pre>
+      </details>
 
       <div className="card" style={{ marginBottom: '1rem' }}>
         <div

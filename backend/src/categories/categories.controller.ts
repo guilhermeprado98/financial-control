@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -19,6 +20,7 @@ import type { AuthUser } from '../auth/decorators/current-user.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
+import { QueryCategoriesDto } from './dto/query-categories.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 
 @ApiTags('categories')
@@ -37,10 +39,21 @@ export class CategoriesController {
     return this.categoriesService.create(user.userId, dto);
   }
 
+  @Get('options')
+  @ApiOperation({
+    summary: 'List all categories for selects (no pagination)',
+  })
+  findAllForSelect(@CurrentUser() user: AuthUser) {
+    return this.categoriesService.findAllForSelect(user.userId);
+  }
+
   @Get()
-  @ApiOperation({ summary: 'List categories for current user' })
-  findAll(@CurrentUser() user: AuthUser) {
-    return this.categoriesService.findAll(user.userId);
+  @ApiOperation({ summary: 'List categories with pagination' })
+  findAll(
+    @CurrentUser() user: AuthUser,
+    @Query() query: QueryCategoriesDto,
+  ) {
+    return this.categoriesService.findAll(user.userId, query);
   }
 
   @Get(':id')
