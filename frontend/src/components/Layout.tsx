@@ -14,7 +14,7 @@ export function Layout() {
   return (
     <>
       <header className="topbar">
-        <strong>Controle financeiro</strong>
+        <strong>Controle Financeiro</strong>
         <nav className="nav">
           <NavLink to="/" end className={linkStyle}>
             Dashboard
